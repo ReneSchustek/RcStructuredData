@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.32.0] - 2026-12-01 — Versandziele nur mit Preis
+
+> **Deployment:** `plugin:update`, `cache:clear`.
+
+### Geändert
+
+- **`offers.shippingDetails` nennt nur noch Länder mit vorberechnetem Versandpreis.** Länder ohne Preis standen bisher
+  gesammelt in einem Eintrag ohne `shippingRate`; die Search Console meldete dafür das fehlende Feld (355 Artikel). Hat
+  kein Land einen Preis, bleibt ein Eintrag nur mit der Lieferzeit, ohne Ziel. Nie 0 € als Ersatz.
+
+## [2.31.0] - 2026-11-16 — Produktbeschreibung mit getrennten Absätzen
+
+> **Deployment:** `plugin:update`, `cache:clear`.
+
+### Behoben
+
+- **`description` des Produkts (und seiner Variante in einer Produktgruppe)** hängte Absätze ohne Leerzeichen aneinander („Pflegespray.Dieses“), weil der Kern sie mit `striptags` setzt. Sie entsteht jetzt über den Filter `rc_schema_plain_text` (`PlainText::fromHtml`), der Absätze trennt und Entitäten auflöst.
+
 ## [2.30.0] - 2026-11-11 — Video der Produktseite als VideoObject
 
 > **Deployment:** `plugin:update`, `cache:clear`. Kein Storefront- und kein Verwaltungsbau. Wirkt nur zusammen mit dem Reiter „Video“

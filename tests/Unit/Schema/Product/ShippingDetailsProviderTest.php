@@ -32,14 +32,14 @@ final class ShippingDetailsProviderTest extends TestCase
 {
     public function testItNamesTheCountriesOfTheSalesChannel(): void
     {
-        $details = $this->provider(['DE', 'AT'])->forProduct($this->product(), $this->context());
+        $rates = ['DE' => ['amount' => 8.93, 'currency' => 'EUR'], 'AT' => ['amount' => 19.9, 'currency' => 'EUR']];
+        $details = $this->provider(['DE', 'AT'], null, $rates)->forProduct($this->product(), $this->context());
 
         self::assertNotNull($details);
-        self::assertCount(1, $details);
-        self::assertSame([
-            ['@type' => 'DefinedRegion', 'addressCountry' => 'AT'],
-            ['@type' => 'DefinedRegion', 'addressCountry' => 'DE'],
-        ], $details[0]['shippingDestination']);
+        self::assertSame(
+            ['AT', 'DE'],
+            array_map(static fn (array $entry): string => $entry['shippingDestination'][0]['addressCountry'], $details),
+        );
     }
 
     /**
@@ -95,17 +95,43 @@ final class ShippingDetailsProviderTest extends TestCase
      */
     public function testWithoutAPrecalculatedRateTheFieldStaysAway(): void
     {
-        $details = $this->provider(['DE'])->forProduct($this->product(), $this->context());
+        $details = $this->provider(['DE'])->forProduct($this->product($this->deliveryTime(1, 3)), $this->context());
 
         self::assertNotNull($details);
         self::assertArrayNotHasKey('shippingRate', $details[0]);
     }
 
     /**
+     * Was: Weder Preis noch Lieferzeit.
+     * Warum: Ein Eintrag, der nur Länder nennt, wäre genau das Ziel ohne Preis, das die Search Console meldet.
+     */
+    public function testWithoutRateAndDeliveryTimeThereAreNoShippingDetails(): void
+    {
+        self::assertNull($this->provider(['DE', 'AT'])->forProduct($this->product(), $this->context()));
+    }
+
+    /**
+     * Was: Kein Land hat einen vorberechneten Preis, die Lieferzeit ist bekannt.
+     * Warum: Ein Ziel ohne Preis meldet die Search Console als fehlendes `shippingRate`. Die Lieferzeit bleibt, ohne
+     *        Ziel; sie ersetzt die Angabe des Kerns, die auch nur die Bearbeitungszeit kennt.
+     */
+    public function testWithoutAnyRateOnlyTheDeliveryTimeRemainsWithoutDestination(): void
+    {
+        $details = $this->provider(['DE', 'AT'])->forProduct($this->product($this->deliveryTime(1, 3)), $this->context());
+
+        self::assertNotNull($details);
+        self::assertCount(1, $details);
+        self::assertArrayNotHasKey('shippingDestination', $details[0]);
+        self::assertArrayNotHasKey('shippingRate', $details[0]);
+        self::assertArrayHasKey('deliveryTime', $details[0]);
+    }
+
+    /**
      * Was: Drei Lieferländer, Preise für Deutschland und Österreich, keiner für die Schweiz.
      * Warum: Google liest einen Preis als Preis für alle Ziele desselben Eintrags. Ein deutscher Paketpreis für
      *        alle drei Länder wäre für die Schweiz falsch.
-     * Erwartet: je Land mit Preis ein eigener Eintrag, die Schweiz in einem Eintrag ohne Preis.
+     * Erwartet: je Land mit Preis ein eigener Eintrag; die Schweiz entfällt, denn ein Ziel ohne Preis meldet die Search
+     *           Console als fehlendes `shippingRate` (01.12.2026, 355 Artikel).
      */
     public function testEachCountryWithARateGetsItsOwnEntry(): void
     {
@@ -113,13 +139,14 @@ final class ShippingDetailsProviderTest extends TestCase
         $details = $this->provider(['DE', 'AT', 'CH'], null, $rates)->forProduct($this->product(), $this->context());
 
         self::assertNotNull($details);
-        self::assertCount(3, $details);
+        self::assertCount(2, $details);
         self::assertSame([['@type' => 'DefinedRegion', 'addressCountry' => 'AT']], $details[0]['shippingDestination']);
         self::assertSame(19.9, $details[0]['shippingRate']['value']);
         self::assertSame([['@type' => 'DefinedRegion', 'addressCountry' => 'DE']], $details[1]['shippingDestination']);
         self::assertSame(8.93, $details[1]['shippingRate']['value']);
-        self::assertSame([['@type' => 'DefinedRegion', 'addressCountry' => 'CH']], $details[2]['shippingDestination']);
-        self::assertArrayNotHasKey('shippingRate', $details[2]);
+        foreach ($details as $entry) {
+            self::assertArrayHasKey('shippingRate', $entry);
+        }
     }
 
     /**

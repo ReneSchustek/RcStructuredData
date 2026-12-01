@@ -62,6 +62,18 @@
         {% endif %}
     {% endif %}
 
+    {# Die Beschreibung setzt der Kern mit `striptags`; das hängt Absätze ohne Leerzeichen aneinander („Pflegespray.Dieses“).
+       Neu aus dem HTML, an der Gruppe wie an ihrer Variante. #}
+    {% set rcDescription = page.product.translated.description|rc_schema_plain_text %}
+    {% if rcDescription %}
+        {% if productData.description is defined %}
+            {% set productData = productData|merge({ description: rcDescription }) %}
+        {% endif %}
+        {% if productData.hasVariant is defined and productData.hasVariant|length == 1 and (productData.hasVariant|first).description is defined %}
+            {% set productData = productData|merge({ hasVariant: [(productData.hasVariant|first)|merge({ description: rcDescription })] }) %}
+        {% endif %}
+    {% endif %}
+
     {# Das Video aus dem Reiter „Video“ des Themes als `subjectOf`. Ohne Reiter, ohne Schlüssel oder ohne Datum von
        YouTube bleibt es weg; ein VideoObject ohne `uploadDate` wäre für Google ein kritischer Fehler. #}
     {% set rcVideo = rc_schema_product_video(page.extensions.trVideoTab.video ?? null, page.product) %}

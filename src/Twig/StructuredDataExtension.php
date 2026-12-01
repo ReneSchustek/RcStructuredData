@@ -7,6 +7,7 @@ namespace Ruhrcoder\RcStructuredData\Twig;
 use Ruhrcoder\RcStructuredData\Schema\Extractor\FaqCmsBlockExtractor;
 use Ruhrcoder\RcStructuredData\Schema\Node\FaqQuestions;
 use Ruhrcoder\RcStructuredData\Schema\OrganizationDetails;
+use Ruhrcoder\RcStructuredData\Schema\PlainText;
 use Ruhrcoder\RcStructuredData\Schema\Product\ProductOfferDetails;
 use Ruhrcoder\RcStructuredData\Schema\Product\ShippingDetailsProvider;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
@@ -14,6 +15,7 @@ use Shopware\Core\Framework\Feature;
 use Shopware\Core\Framework\Util\UrlEncoder;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Twig\Extension\AbstractExtension;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
@@ -40,6 +42,19 @@ final class StructuredDataExtension extends AbstractExtension
         private readonly OrganizationDetails $organizationDetails,
         private readonly ProductOfferDetails $offerDetails,
     ) {
+    }
+
+    /**
+     * `rc_schema_plain_text`: HTML als reiner Text, Absätze durch ein Leerzeichen getrennt. `striptags` des Kerns hängt
+     * sie ohne Trenner aneinander („Pflegespray.Dieses“).
+     *
+     * @return list<TwigFilter>
+     */
+    public function getFilters(): array
+    {
+        return [
+            new TwigFilter('rc_schema_plain_text', PlainText::fromHtml(...)),
+        ];
     }
 
     public function getFunctions(): array

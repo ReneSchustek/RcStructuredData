@@ -29,8 +29,13 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
  * `OfferShippingDetails` („Information about the cost of shipping to the specified destination", höchstens ein Preis je
  * Eintrag, für mehrere Preise mehrere Einträge; Merchant-Listing-Dokumentation). Stünden alle
  * Lieferländer mit dem Preis des Besucherlands in einem Eintrag, gälte der deutsche Paketpreis auch für die Schweiz.
- * Länder ohne vorberechneten Preis stehen gesammelt in einem Eintrag ohne `shippingRate`: Google erfährt, dass dorthin
- * geliefert wird, ohne dass ein Preis behauptet wird.
+ * Länder ohne vorberechneten Preis entfallen. Ein Ziel ohne Preis meldet die Search Console als fehlendes `shippingRate`
+ * (01.12.2026: 355 Artikel, etwa `/2k-metallkleber/2k-362` mit BE, CZ, DK, FR, LI, LU, NL, SI), und 0 € als Ersatz wäre
+ * eine Zusage, die der Shop nicht hält.
+ *
+ * Hat kein einziges Land einen Preis, bleibt ein Eintrag nur mit der Lieferzeit, ohne Ziel: Der ersetzt die Angabe des
+ * Kerns, die ebenfalls nur die Bearbeitungszeit kennt, und behauptet weder Ziel noch Preis. Google vermisst dort weiter
+ * den Preis; das trifft nur Artikel, für die der Warenstrom gar keinen Preis vorberechnet hat.
  */
 // Nicht `final`: Die Twig-Erweiterung wird in ihren Tests gegen ein Test-Double dieses
 // Anbieters geprüft. Dort geht es um die Flag-Frage, nicht um die Versanddetails.
@@ -57,7 +62,7 @@ class ShippingDetailsProvider
     }
 
     /**
-     * Die Einträge für `offers.shippingDetails`: einer je Land mit Preis, dazu einer für die Länder ohne Preis.
+     * Die Einträge für `offers.shippingDetails`: einer je Land mit Preis; ohne jeden Preis einer nur mit Lieferzeit.
      *
      * Die Länder sind die des Verkaufskanals, nicht das Land des Besuchers: Die strukturierten Daten beschreiben das
      * Angebot, nicht den einen Aufruf.
@@ -68,21 +73,16 @@ class ShippingDetailsProvider
     {
         $deliveryTime = $this->deliveryTime($product, $context);
         $entries = [];
-        $withoutRate = [];
 
         foreach ($this->countryIsoCodes($context) as $iso) {
             $rate = $this->rate($product, $iso, $context);
-            if ($rate === null) {
-                $withoutRate[] = $iso;
-
-                continue;
+            if ($rate !== null) {
+                $entries[] = $this->entry([$iso], $rate, $deliveryTime);
             }
-
-            $entries[] = $this->entry([$iso], $rate, $deliveryTime);
         }
 
-        if ($withoutRate !== [] || ($entries === [] && $deliveryTime !== null)) {
-            $entries[] = $this->entry($withoutRate, null, $deliveryTime);
+        if ($entries === [] && $deliveryTime !== null) {
+            $entries[] = $this->entry([], null, $deliveryTime);
         }
 
         return $entries === [] ? null : $entries;

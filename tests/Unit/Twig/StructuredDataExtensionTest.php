@@ -68,6 +68,16 @@ final class StructuredDataExtensionTest extends TestCase
         self::assertContains('rc_schema_return_policy', $names);
     }
 
+    public function testPlainTextFilterSeparatesParagraphs(): void
+    {
+        $filters = $this->extension->getFilters();
+
+        self::assertSame('rc_schema_plain_text', $filters[0]->getName());
+        $callable = $filters[0]->getCallable();
+        self::assertIsCallable($callable);
+        self::assertSame('Pflegespray. Dieses Spray', $callable('<p>Pflegespray.</p><p>Dieses Spray</p>'));
+    }
+
     public function testCoreDoesNotRenderWhileTheFlagExistsAndIsOff(): void
     {
         Feature::registerFeatures(['JSON_LD_DATA' => ['name' => 'JSON_LD_DATA', 'default' => false]]);
