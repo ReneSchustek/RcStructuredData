@@ -1,0 +1,141 @@
+{
+  "sw-cms": {
+    "blocks": {
+      "rc-faq": {
+        "label": "FAQ (strukturierte Daten)"
+      },
+      "rc-defined-terms": {
+        "label": "Begriffssatz"
+      },
+      "rc-documents": {
+        "label": "Nachweise"
+      }
+    },
+    "elements": {
+      "rc-faq": {
+        "label": "FAQ (strukturierte Daten)",
+        "config": {
+          "title": "FAQ-Einträge",
+          "addItem": "Frage hinzufügen",
+          "removeItem": "Entfernen",
+          "displayMode": {
+            "label": "Darstellung",
+            "accordion": "Accordion (aufklappbar)",
+            "list": "Liste (offen)"
+          },
+          "question": {
+            "label": "Frage",
+            "placeholder": "Frage eingeben …"
+          },
+          "answer": {
+            "label": "Antwort",
+            "placeholder": "Antwort eingeben …"
+          }
+        }
+      },
+      "youtubeVideo": {
+        "rcSchema": {
+          "hint": "Schema.org-Metadaten für das VideoObject. Leere Felder werden über Kategorie-Fallback und Seitendaten gefüllt.",
+          "name": {
+            "label": "Video-Titel (Schema)",
+            "placeholder": "Titel des Videos …"
+          },
+          "description": {
+            "label": "Video-Beschreibung (Schema)",
+            "placeholder": "Kurzbeschreibung des Videos …"
+          },
+          "uploadDate": {
+            "label": "Upload-Datum (ISO 8601)",
+            "placeholder": "z. B. 2024-05-01"
+          },
+          "duration": {
+            "label": "Dauer (ISO 8601)",
+            "placeholder": "z. B. PT5M30S"
+          }
+        }
+      },
+      "rc-defined-terms": {
+        "label": "Begriffssatz",
+        "config": {
+          "name": {
+            "label": "Name des Satzes",
+            "placeholder": "zum Beispiel: Vorgaben für sichere Geländer",
+            "helpText": "Ohne Namen wird der Satz nicht ausgegeben — eine namenlose Begriffsliste sagt weder einem Leser noch einer Maschine etwas."
+          },
+          "description": {
+            "label": "Erläuterung (freiwillig)",
+            "placeholder": "Ein Satz darüber, worum es in dieser Sammlung geht"
+          },
+          "term": {
+            "label": "Begriff",
+            "placeholder": "zum Beispiel: Geländerhöhe 90 cm"
+          },
+          "definition": {
+            "label": "Erklärung (freiwillig)",
+            "placeholder": "Was der Begriff bedeutet"
+          },
+          "addItem": "Begriff hinzufügen",
+          "removeItem": "Begriff entfernen"
+        }
+      },
+      "rc-documents": {
+        "label": "Nachweise",
+        "config": {
+          "title": {
+            "label": "Überschrift (freiwillig)",
+            "placeholder": "zum Beispiel: Prüfzeugnisse"
+          },
+          "name": {
+            "label": "Name des Nachweises",
+            "placeholder": "zum Beispiel: Allgemeines bauaufsichtliches Prüfzeugnis P-169908-LGA",
+            "helpText": "Ohne Namen und ohne Datei wird der Eintrag nicht ausgegeben — weder auf der Seite noch im Schema."
+          },
+          "media": {
+            "label": "Datei"
+          },
+          "description": {
+            "label": "Beschreibung (freiwillig)",
+            "placeholder": "Was der Nachweis belegt"
+          },
+          "datePublished": {
+            "label": "Ausgestellt am (freiwillig)"
+          },
+          "expires": {
+            "label": "Gültig bis (freiwillig)"
+          },
+          "addItem": "Nachweis hinzufügen",
+          "removeItem": "Nachweis entfernen"
+        }
+      }
+    }
+  },
+  "rc-schema": {
+    "diagnose": {
+      "title": "Schema.org-Diagnose",
+      "nodeCount": "{count} Knoten im @graph erzeugt.",
+      "complete": "Alle erkannten Knoten sind vollständig – keine fehlenden Felder.",
+      "hasGaps": "Es fehlen empfohlene Schema-Felder (siehe Liste). Das ist kein Fehler, verbessert aber die Rich-Result-Chancen.",
+      "required": "Pflichtfelder",
+      "recommended": "Empfehlungen",
+      "noGraph": "Für diese Kategorie wird kein Schema-Graph erzeugt (z. B. Startseite/Ordner).",
+      "error": "Diagnose konnte nicht geladen werden.",
+      "warning": {
+        "handwritten_json_ld": "Auf dieser Seite steht handgeschriebenes JSON-LD ({types}). Zusammen mit dem erzeugten Graphen trägt die Seite zwei Auszeichnungen, die auseinanderlaufen können.",
+        "video_without_upload_date": "Für das Video {videos} ist kein VideoObject entstanden — es fehlt das Veröffentlichungsdatum. Ein unvollständiger Knoten wäre für Google ein kritischer Fehler; gepflegt wird das Datum am Baustein oder an der Seite. | Für die Videos {videos} ist kein VideoObject entstanden — es fehlt das Veröffentlichungsdatum. Ein unvollständiger Knoten wäre für Google ein kritischer Fehler; gepflegt wird das Datum am Baustein oder an der Seite.",
+        "faq_without_block": "Diese Seite meldet FAQPage, ohne einen rc-faq-Baustein zu haben. Die Fragen stammen dann nicht aus dem sichtbaren Seiteninhalt."
+      }
+    },
+    "additionalProperty": {
+      "name": {
+        "label": "Name",
+        "placeholder": "z. B. Material"
+      },
+      "value": {
+        "label": "Wert",
+        "placeholder": "z. B. Edelstahl"
+      },
+      "add": "Eigenschaft hinzufügen",
+      "remove": "Entfernen"
+    }
+  }
+}

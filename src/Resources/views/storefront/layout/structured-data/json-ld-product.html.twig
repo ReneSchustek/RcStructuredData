@@ -1,0 +1,87 @@
+{% sw_extends '@Storefront/storefront/layout/structured-data/json-ld-product.html.twig' %}
+
+{# Ergänzt das Angebot um `shippingDetails` und `priceSpecification` und die Produktgruppe um `variesBy`.
+
+   Überschrieben wird nur der Skript-Block. Die Kernvorlage baut ihre Daten in einem
+   einzigen großen Block auf; ihn zu kopieren hieße, 350 Zeilen Kernlogik (Varianten,
+   ProductGroup, Verfügbarkeits-Kaskade, Bewertungen) mitzuschleppen und bei jedem Shopware-Update
+   nachzuziehen. Der Skript-Block ist der letzte vor der Ausgabe. Dort steht `productData`
+   fertig, und eine einzige Zusammenführung reicht.
+
+   Versanddetails stehen nur an einem einzelnen Angebot (`Offer`), auch an dem der Variante einer Produktgruppe. Bei
+   Staffelpreisen gibt der Kern ein `AggregateOffer` aus; dort gehören sie nicht hin, denn sie beschreiben ein konkretes
+   Angebot, nicht eine Spanne. Die Preisangabe trägt dort je Staffel eine `UnitPriceSpecification` mit Menge.
+
+   Der Kern setzt nur `deliveryTime.handlingTime` und lässt `shippingDetails` ganz weg,
+   wenn das Produkt keine Lieferzeit trägt. Deshalb wird das
+   ganze Objekt ersetzt und nicht ergänzt: Unser Bau enthält die Bearbeitungszeit ebenfalls. #}
+{# Die `sku` ist die Produktnummer ohne Leerzeichen: Google weist eine `sku` mit Leerzeichen als ungültig ab, und im
+   Bestand tragen viele Nummern eines („E 48120"). Die Nummer im Shop bleibt, wie sie ist. #}
+{% block page_product_detail_json_ld_script %}
+    {% set rcShippingDetails = rc_schema_shipping_details(page.product, context) %}
+    {% set rcPriceSpecification = rc_schema_price_specification(page.product, context) %}
+    {# Dieselbe Rückgaberichtlinie wie an der Organisation, auch am Angebot: Google liest sie für Händlereinträge dort. #}
+    {% set rcReturnPolicy = rc_schema_return_policy(context.salesChannelId) %}
+
+    {% if productData['@type'] == 'Product' and productData.offers is defined %}
+        {# `itemCondition` auch am Produkt: Schema.org erlaubt es dort, und manche Auswerter suchen es nur dort. #}
+        {% set rcOffers = productData.offers|merge({ priceSpecification: rcPriceSpecification }) %}
+        {% if rcShippingDetails and rcOffers['@type'] == 'Offer' %}
+            {% set rcOffers = rcOffers|merge({ shippingDetails: rcShippingDetails }) %}
+        {% endif %}
+        {% if rcReturnPolicy and rcOffers['@type'] == 'Offer' %}
+            {% set rcOffers = rcOffers|merge({ hasMerchantReturnPolicy: rcReturnPolicy }) %}
+        {% endif %}
+        {% set productData = productData|merge({
+            offers: rcOffers,
+            itemCondition: productData.offers.itemCondition ?? 'https://schema.org/NewCondition',
+            sku: productData.sku|default('')|replace({' ': ''}),
+        }) %}
+    {% elseif productData['@type'] == 'ProductGroup' and productData.hasVariant is defined %}
+        {# Die Variante dieser Seite ist ein konkretes Angebot: dort Preisangabe, Zustand und Versand. Die Gruppe nennt,
+           worin sich die Varianten unterscheiden, soweit Google den Wert kennt. #}
+        {% set rcVariant = productData.hasVariant|first %}
+        {% set rcOffers = rcVariant.offers|merge({ priceSpecification: rcPriceSpecification }) %}
+        {% if rcShippingDetails and rcOffers['@type'] == 'Offer' %}
+            {% set rcOffers = rcOffers|merge({ shippingDetails: rcShippingDetails }) %}
+        {% endif %}
+        {% if rcReturnPolicy and rcOffers['@type'] == 'Offer' %}
+            {% set rcOffers = rcOffers|merge({ hasMerchantReturnPolicy: rcReturnPolicy }) %}
+        {% endif %}
+        {# Was `variesBy` an der Gruppe nennt, muss an der Variante stehen, sonst weist Google den Händlereintrag ab. #}
+        {% set rcVariant = rcVariant|merge({
+            offers: rcOffers,
+            itemCondition: rcVariant.offers.itemCondition ?? 'https://schema.org/NewCondition',
+            sku: rcVariant.sku|default('')|replace({' ': ''}),
+        })|merge(rc_schema_variant_properties(page.product)) %}
+        {% set productData = productData|merge({ hasVariant: [rcVariant] }) %}
+
+        {% set rcVariesBy = rc_schema_varies_by(page.product) %}
+        {% if rcVariesBy is not empty %}
+            {% set productData = productData|merge({ variesBy: rcVariesBy }) %}
+        {% endif %}
+    {% endif %}
+
+    {# Die Beschreibung setzt der Kern mit `striptags`; das hängt Absätze ohne Leerzeichen aneinander („Pflegespray.Dieses“).
+       Neu aus dem HTML, an der Gruppe wie an ihrer Variante. #}
+    {% set rcDescription = page.product.translated.description|rc_schema_plain_text %}
+    {% if rcDescription %}
+        {% if productData.description is defined %}
+            {% set productData = productData|merge({ description: rcDescription }) %}
+        {% endif %}
+        {% if productData.hasVariant is defined and productData.hasVariant|length == 1 and (productData.hasVariant|first).description is defined %}
+            {% set productData = productData|merge({ hasVariant: [(productData.hasVariant|first)|merge({ description: rcDescription })] }) %}
+        {% endif %}
+    {% endif %}
+
+    {# Das Video aus dem Reiter „Video“ des Themes als `subjectOf`. Ohne Reiter, ohne Schlüssel oder ohne Datum von
+       YouTube bleibt es weg; ein VideoObject ohne `uploadDate` wäre für Google ein kritischer Fehler. #}
+    {% set rcVideo = rc_schema_product_video(page.extensions.trVideoTab.video ?? null, page.product) %}
+    {% if rcVideo %}
+        {% set productData = productData|merge({ subjectOf: rcVideo }) %}
+    {% endif %}
+
+    {% set productData = rc_schema_encode_media_urls(productData) %}
+
+    {{ parent() }}
+{% endblock %}
