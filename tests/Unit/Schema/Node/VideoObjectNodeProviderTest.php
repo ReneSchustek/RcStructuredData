@@ -139,7 +139,7 @@ class VideoObjectNodeProviderTest extends TestCase
 
         $node = $this->provider()->provide($context)[0];
 
-        static::assertSame('2024-05-01', $node['uploadDate']);
+        static::assertSame('2024-05-01T00:00:00+00:00', $node['uploadDate']);
         static::assertArrayNotHasKey('duration', $node);
     }
 
@@ -153,7 +153,7 @@ class VideoObjectNodeProviderTest extends TestCase
 
         $node = $this->provider()->provide($context)[0];
 
-        static::assertSame('2024-05-01', $node['uploadDate']);
+        static::assertSame('2024-05-01T00:00:00+00:00', $node['uploadDate']);
         static::assertSame('PT5M30S', $node['duration']);
     }
 
@@ -165,7 +165,7 @@ class VideoObjectNodeProviderTest extends TestCase
             videoFallback: $this->fallback(uploadDate: '2023-01-01'),
         );
 
-        static::assertSame('2023-01-01', $this->provider()->provide($context)[0]['uploadDate']);
+        static::assertSame('2023-01-01T00:00:00+00:00', $this->provider()->provide($context)[0]['uploadDate']);
     }
 
     public function testApiFillsGapsAfterBlockAndCategory(): void
@@ -184,7 +184,7 @@ class VideoObjectNodeProviderTest extends TestCase
         // Block + Category leer → API greift vor dem Auto-Wert (Seitentitel).
         static::assertSame('API-Titel', $node['name']);
         static::assertSame('API-Beschreibung', $node['description']);
-        static::assertSame('2022-02-02', $node['uploadDate']);
+        static::assertSame('2022-02-02T00:00:00+00:00', $node['uploadDate']);
         static::assertSame('PT2M', $node['duration']);
     }
 
@@ -207,7 +207,7 @@ class VideoObjectNodeProviderTest extends TestCase
         $node = $this->provider($enricher)->provide($context)[0];
 
         static::assertSame('Block-Titel', $node['name']);
-        static::assertSame('2020-01-01', $node['uploadDate']);
+        static::assertSame('2020-01-01T00:00:00+00:00', $node['uploadDate']);
     }
 
     public function testApiNotCalledWhenAllFieldsPresent(): void

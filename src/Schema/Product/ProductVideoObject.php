@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ruhrcoder\RcStructuredData\Schema\Product;
 
 use Ruhrcoder\RcStructuredData\Schema\Enrichment\VideoMetadataEnricher;
+use Ruhrcoder\RcStructuredData\Schema\UploadDate;
 use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 
 /**
@@ -56,7 +57,7 @@ final class ProductVideoObject
             'thumbnail' => ['@type' => 'ImageObject', 'url' => $thumbnailUrl],
             'embedUrl' => 'https://www.youtube.com/embed/' . $videoId,
             'contentUrl' => 'https://www.youtube.com/watch?v=' . $videoId,
-            'uploadDate' => $meta['uploadDate'],
+            'uploadDate' => UploadDate::normalize($meta['uploadDate']),
         ];
         if ($meta['duration'] !== '') {
             $node['duration'] = $meta['duration'];

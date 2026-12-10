@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.32.2] - 2026-12-10 — Uploaddatum mit Zeitzone
+
+> **Deployment:** `plugin:update`, `cache:clear`.
+
+### Behoben
+
+- **`uploadDate` von Videos stand auf Erlebniswelten oft ohne Uhrzeit und Zeitzone.** Von Hand gepflegte Werte im
+  Videoblock oder im Seiten-Ersatzwert („2017-04-10“, auch „10.04.2017“) gingen unverändert hinaus; die Search Console
+  meldete 20 Seiten mit fehlender Zeitzone bzw. ungültigem Wert. Ein reines Datum wird jetzt zu Mitternacht UTC
+  (`2017-04-10T00:00:00+00:00`), eine Uhrzeit ohne Zone gilt als UTC. Werte mit Zone bleiben, wie sie sind, und was
+  sich nicht lesen lässt, ebenfalls.
+
 ## [2.32.1] - 2026-12-08 — Bilder mit Adresse ab „/“ im Seitentext
 
 > **Deployment:** `plugin:update`, `cache:clear`.
@@ -32,7 +44,7 @@
 ## [2.30.0] - 2026-11-11 — Video der Produktseite als VideoObject
 
 > **Deployment:** `plugin:update`, `cache:clear`. Kein Storefront- und kein Verwaltungsbau. Wirkt nur zusammen mit dem Reiter „Video“
-> des Themes „Design 2027" und gesetztem YouTube-Schlüssel.
+> des Themes „Design 2027“ und gesetztem YouTube-Schlüssel.
 
 ### Neu
 

@@ -3,8 +3,10 @@
 Dieses Plugin sorgt dafür, dass Ihre **Kategorie- und Landingpages** von Google und anderen
 Suchmaschinen besser verstanden werden. Es fügt den Seiten unsichtbare, maschinenlesbare
 Zusatzinformationen im Format **Schema.org / JSON-LD** hinzu, die Grundlage für die
-„aufgehübschten" Suchergebnisse (Rich Results) mit Aufklapp-FAQ, Video-Vorschau,
-Breadcrumb-Pfad und Shop-Informationen.
+„aufgehübschten“ Suchergebnisse (Rich Results) mit Video-Vorschau, Breadcrumb-Pfad,
+Rückgabebedingungen und Shop-Informationen.
+
+![Googles Test für Rich-Suchergebnisse erkennt die Angaben einer Kategorieseite aus dem Demoshop](docs/images/rich-results-test.png)
 
 Sie müssen dafür **kein rohes JSON und keinen Code** anfassen: Alle Angaben werden bequem im
 Shopware-Administrationsbereich gepflegt.
@@ -37,9 +39,9 @@ liegt, braucht es strukturierte Daten: eine Art unsichtbares Etikett im Quelltex
 Sind diese Etiketten sauber gesetzt, kann Google Ihre Seite in den Suchergebnissen ansprechender
 darstellen, etwa mit:
 
-- **Aufklappbaren FAQ** direkt im Suchergebnis,
 - einer **Video-Vorschau** mit Laufzeit,
-- dem **Navigationspfad** (z. B. „Startseite › Bauteile › Fittings"),
+- den **Rückgabebedingungen** des Shops,
+- dem **Navigationspfad** (z. B. „Startseite › Bauteile › Fittings“),
 - **Firmen- und Website-Angaben** (Name, Logo, Social-Media-Profile, Suche des Shops).
 
 Das kann die Sichtbarkeit erhöhen und mehr Besucher auf Ihre Seiten bringen. Das Plugin nimmt
@@ -59,8 +61,8 @@ zusammenhängenden Datenblock** (`@graph`) mit folgenden Bausteinen, je nachdem,
 
 | Baustein | Bedeutung in einfachen Worten |
 |----------|-------------------------------|
-| **CollectionPage** | „Das ist eine Kategorie- oder Übersichtsseite", mit allen sichtbaren Bildern der Seite. |
-| **WebPage** | „Das ist eine Inhaltsseite" (Startseite, Landingpage ohne Liste), ebenfalls mit ihren Bildern. |
+| **CollectionPage** | „Das ist eine Kategorie- oder Übersichtsseite“, mit allen sichtbaren Bildern der Seite. |
+| **WebPage** | „Das ist eine Inhaltsseite“ (Startseite, Landingpage ohne Liste), ebenfalls mit ihren Bildern. |
 | **ItemList** | Die Produkte, Beiträge oder Unterkategorien, die eine Seite auflistet. |
 | **BreadcrumbList** | Der Navigationspfad der Seite, automatisch aus der Shop-Navigation. |
 | **Organization** | Ihre Firmenangaben (Name, Logo, Social-Media-Profile, Kontaktpunkt). |
@@ -68,8 +70,8 @@ zusammenhängenden Datenblock** (`@graph`) mit folgenden Bausteinen, je nachdem,
 | **WebSite** | Angaben zur Website, optional mit der Suchadresse des Shops. |
 | **FAQPage** | Frage-Antwort-Listen aus dem FAQ-Block (siehe unten). |
 | **VideoObject** | Videoangaben aus einem YouTube-Video-Block der Seite. |
-| **DefinedTermSet** | Begriffserklärungen aus dem Baustein „Begriffe". |
-| **DigitalDocument** | Nachweise und Dokumente aus dem Baustein „Dokumente" (z. B. Prüfzeugnisse). |
+| **DefinedTermSet** | Begriffserklärungen aus dem Baustein „Begriffe“. |
+| **DigitalDocument** | Nachweise und Dokumente aus dem Baustein „Dokumente“ (z. B. Prüfzeugnisse). |
 | **Person** | Mitarbeiter aus den Team-Bausteinen, nur mit Name und Funktion. |
 | **BlogPosting** | Blogbeiträge mit Titel, Autor, Datum und Bild. |
 
@@ -136,7 +138,7 @@ Angaben zu Ihrem Unternehmen. Werden von Google für die Firmendarstellung genut
 
 - **Rückgabefrist in Tagen:** Vorgabe 14 (gesetzliches Widerrufsrecht). 0 = keine Rückgaberichtlinie im Datenblock.
 - **Länder:** ISO-Codes mit Komma, Vorgabe `DE, AT, CH`.
-- **Rücksendekosten:** „Trägt der Kunde", „Kostenlose Rücksendung" oder „Keine Angabe". Bitte so einstellen, wie es
+- **Rücksendekosten:** „Trägt der Kunde“, „Kostenlose Rücksendung“ oder „Keine Angabe“. Bitte so einstellen, wie es
   in Ihren AGB steht.
 
 Google zeigt die Richtlinie in Händlerangaben; sie steht an der Organisation und gilt damit für alle Produkte.
@@ -180,29 +182,35 @@ Nach Änderungen an der Konfiguration ggf. den Cache leeren (Shopware weist dara
 Zusätzlich zur globalen Konfiguration können Sie **je Kategorie oder Landingpage** Angaben
 hinterlegen. Öffnen Sie dazu die Kategorie bzw. Landingpage im Admin.
 
-### Zusätzliche Schema-Felder (Karte „Schema.org strukturierte Daten")
+### Zusätzliche Schema-Felder (Karte „Schema.org strukturierte Daten“)
 
 In den Kategorie-/Landingpage-Einstellungen finden Sie eine eigene Karte mit:
 
 - **Schema-Beschreibung (Override):** eine optionale Klartext-Beschreibung der Seite. Bleibt sie
   leer, wird die normale Kategoriebeschreibung verwendet.
-- **Zusätzliche Eigenschaften:** frei definierbare **Name/Wert-Paare** (z. B. „Material" /
-  „Edelstahl"). Über **Eigenschaft hinzufügen** legen Sie beliebig viele Zeilen an; mit
+- **Zusätzliche Eigenschaften:** frei definierbare **Name/Wert-Paare** (z. B. „Material“ /
+  „Edelstahl“). Über **Eigenschaft hinzufügen** legen Sie beliebig viele Zeilen an; mit
   **Entfernen** löschen Sie eine Zeile wieder.
 - **Video-Fallback-Felder** (Titel, Beschreibung, Upload-Datum, Dauer) dienen als Rückfallebene
   für Videos auf dieser Seite, falls direkt am Video-Block nichts gepflegt ist.
 
-### FAQ auf einer Seite anzeigen (Block „FAQ (strukturierte Daten)")
+### FAQ auf einer Seite anzeigen (Block „FAQ (strukturierte Daten)“)
 
 1. Öffnen Sie das Erlebniswelten-/Layout-Design der Seite.
-2. Fügen Sie das Element **„FAQ (strukturierte Daten)"** ein (Kategorie „Text").
+2. Fügen Sie das Element **„FAQ (strukturierte Daten)“** ein (Kategorie „Text“).
 3. Tragen Sie beliebig viele **Frage/Antwort-Paare** ein.
 
 Das Element zeigt im Shop ein aufklappbares FAQ (barrierearm über `<details>`/`<summary>`) **und**
 liefert gleichzeitig die FAQ-Daten für Google, beides aus einer Quelle, sodass Anzeige und
 Schema garantiert übereinstimmen.
 
-### Video-Angaben pflegen (Standard-Element „YouTube-Video")
+![Der FAQ-Baustein im Shop, eine Frage aufgeklappt](docs/images/faq-block.png)
+
+Google zeigt FAQ-Ergebnisse seit August 2023 nur noch für Seiten von Behörden und aus dem
+Gesundheitswesen. Die Angaben bleiben trotzdem sinnvoll: Andere Suchdienste und Sprachassistenten
+lesen sie, und Google versteht die Seite besser.
+
+### Video-Angaben pflegen (Standard-Element „YouTube-Video“)
 
 Das Plugin erweitert das normale YouTube-Video-Element um vier Schema-Felder:
 
@@ -248,7 +256,7 @@ Das Plugin behandelt nur **Kategorie- und Landingpages**. Auf der Startseite und
 Produktdetailseiten bleibt das Standardverhalten von Shopware erhalten. Prüfen Sie außerdem, ob
 der Cache geleert wurde.
 
-**Google zeigt eine Warnung „fehlende Felder" beim Video.**
+**Google zeigt eine Warnung „fehlende Felder“ beim Video.**
 Google verlangt für Videos u. a. Titel, Beschreibung, Upload-Datum und (empfohlen) die Laufzeit.
 Pflegen Sie diese am Video-Block oder in den Video-Fallback-Feldern der Seite, oder hinterlegen
 Sie einen YouTube-API-Schlüssel, damit sie automatisch geholt werden. Der Diagnose-Befehl zeigt
@@ -259,7 +267,7 @@ Nein. Auf den behandelten Seiten ersetzt das Plugin die getrennte Standard-Ausga
 durch einen einzigen zusammenhängenden Datenblock.
 
 **Die FAQ werden im Shop angezeigt, aber nicht als Schema erkannt.**
-Verwenden Sie das mitgelieferte Element **„FAQ (strukturierte Daten)"**. Beliebige Text-Blöcke
+Verwenden Sie das mitgelieferte Element **„FAQ (strukturierte Daten)“**. Beliebige Text-Blöcke
 werden bewusst **nicht** ausgelesen, weil sich Schema und sichtbarer Inhalt sonst widersprechen
 könnten.
 
@@ -279,7 +287,7 @@ Nach einem Update des Plugins auf dem Server:
 2. Cache leeren: `bin/console cache:clear`.
 3. Falls Administrations- oder Storefront-Code geändert wurde, den entsprechenden Build ausführen
    (`bin/build-administration.sh` bzw. `bin/build-storefront.sh`). Der jeweils nötige Schritt steht
-   im [CHANGELOG](CHANGELOG.md) unter „Deployment".
+   im [CHANGELOG](CHANGELOG.md) unter „Deployment“.
 
 ---
 
@@ -306,7 +314,7 @@ die Twig-Ausgabe und die bestehenden Provider bleiben unverändert.
 Die Video-Anreicherung über die YouTube-Data-API ist eine optionale, gecachte und fehlertolerante
 Stufe der Feld-Kaskade (`src/Schema/Enrichment/`); ohne API-Schlüssel bleibt sie wirkungslos.
 
-**Kopplung an das Theme „Design 2027" (nicht öffentlich):** Zwei seiner Erlebniswelt-Elemente liest das
+**Kopplung an das Theme „Design 2027“ (nicht öffentlich):** Zwei seiner Erlebniswelt-Elemente liest das
 Plugin über ihren Typnamen, ohne eine Klasse von dort zu laden. `rc-tr-showcase` macht eine Seite zur Sammlung
 (`ContentPageDetector`), und `rc-tr-service` in der Kartendarstellung mit Porträts ergibt je Karte einen
 `Person`-Knoten (`PersonNodeProvider`, gelesen werden `display`, `portraits` und `items`). Fehlt das Theme, kommen die

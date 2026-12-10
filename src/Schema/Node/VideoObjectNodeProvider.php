@@ -10,6 +10,7 @@ use Ruhrcoder\RcStructuredData\Schema\Extractor\YoutubeVideoExtractor;
 use Ruhrcoder\RcStructuredData\Schema\IdFactory;
 use Ruhrcoder\RcStructuredData\Schema\SchemaContext;
 use Ruhrcoder\RcStructuredData\Schema\SchemaNodeProvider;
+use Ruhrcoder\RcStructuredData\Schema\UploadDate;
 
 /**
  * Erzeugt aus den youtube-video-Slots der Seite je Video einen VideoObject-Knoten.
@@ -113,7 +114,7 @@ final class VideoObjectNodeProvider implements SchemaNodeProvider
 
         $uploadDate = $this->cascade($video['uploadDate'], $fallback['uploadDate'], $api['uploadDate'] ?? '', '');
         if ($uploadDate !== '') {
-            $node['uploadDate'] = $uploadDate;
+            $node['uploadDate'] = UploadDate::normalize($uploadDate);
         }
 
         $duration = $this->cascade($video['duration'], $fallback['duration'], $api['duration'] ?? '', '');
